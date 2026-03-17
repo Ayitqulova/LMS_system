@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  MENTOR
+  ASSISTANT
+  STUDENT
+}
+
+enum CourseLevel {
+  BEGINNER
+  PRE_INTERMEDIATE
+  INTERMEDIATE
+  UPPER_INTERMEDIATE
+  ADVANCED
+}
+
+enum PaidVia {
+  PAYME
+  CASH
+  CLICK
+}
+
+enum HomeworkSubStatus {
+  PANDING
+  APPROVED
+  REJECTED
+}
+
+enum ExamAnswer {
+  variantA
+  variantB
+  variantC
+  variantD
+}
+
+model User {
+  id               String            @id @default(uuid())
+  phone            String
+  password         String
+  role             UserRole          @default(STUDENT)
+  fullName         String
+  image            String
+  createdAt        DateTime          @default(now())
+  mentorProfile    MentorProfile?
+  assignedCourses  AssignedCourse[]
+  purchasedCourses PurchasedCourse[]
+  ratings          Rating[]
+}
+
+model MentorProfile {
+  id         String   @id @default(uuid())
+  about      String
+  job        String
+  experience Int
+  telegram   String
+  instagram  String
+  linkedin   String
+  facebook   String
+  github     String
+  website    String
+  user_id    String   @unique
+  user       User     @relation(fields: [user_id], references: [id])
+  courses    Course[]
+}
+
+model CourseCategory {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  courses   Course[]
+}
+
+model Course {
+  id                String            @id @default(uuid())
+  name              String
+  about             String
+  price             Decimal
+  banner            String
+  introVideo        String
+  level             CourseLevel
+  published         Boolean           @default(false)
+  updatedAt         DateTime          @default(now())
+  createdAt         DateTime          @default(now())
+  coursecategory_id String
+  mentorprofile_id  String
+  coursecategory    CourseCategory    @relation(fields: [coursecategory_id], references: [id])
+  mentorprofile     MentorProfile     @relation(fields: [mentorprofile_id], references: [id])
+  assignedCourses   AssignedCourse[]
+  purchasedCourses  PurchasedCourse[]
+  ratings           Rating[]
+}
+
+model AssignedCourse {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  user_id   String
+  course_id String
+
+  user   User   @relation(fields: [user_id], references: [id])
+  course Course @relation(fields: [course_id], references: [id])
+
+  @@unique([user_id, course_id])
+}
+
+model PurchasedCourse {
+  courseId    String
+  userId      String
+  amount      Decimal
+  paidVia     PaidVia
+  purchasedAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@id([courseId, userId])
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  rate      Int
+  comment   String
+  createdAt DateTime @default(now())
+  courseId  String
+  userId    String
+
+  course Course @relation(fields: [courseId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+}
+
